@@ -1,0 +1,32 @@
+scp -i 3tier-mumbai-key.pem 3tier-mumbai-key.pem ec2-user@3.110.30.249:/home/ec2-user
+ssh -i "3tier-mumbai-key.pem" ec2-user@3.110.30.249
+chomd 400 "3tier-mumbai-key.pem"
+ssh -i "3tier-mumbai-key.pem" ec2-user@10.0.0.85
+sudo -i
+hostnamectl set-hostname app
+bash
+yum install java -y
+java --version
+curl -O https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.115/bin/apache-tomcat-9.0.115.tar.gz
+tar -xvzf apache-tomcat-9.0.115.tar.gz -C /opt
+cd /opt/apache-tomcat-9.0.115.tar.gz/webapps
+curl -O https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war
+cd ..
+cd bin
+./catalina.sh start
+
+cd ..
+cd lib
+curl -O https://s3-us-west-2.amazonaws.com/studentapi-cit/mysql-connector.jar
+vim /opt/apache-tomcat-9.0.115.tar.gz/conf/context.xml
+	-> [i]
+	-> <Resource name="jdbc/TestDB" auth="Container" type="javax.sql.DataSource"
+    	   maxTotal="500" maxIdle="30" maxWaitMillis="1000"
+    	   username="admin" password="admin1234" driverClassName="com.mysql.jdbc.Driver"
+   	   url="jdbc:mysql://database.cl2mkakocg6.ap-south-1.rds.amazonaws.com:3306/studentapp 	useUnicode=yes&amp;characterEncoding=utf8"/>
+	-> [esc]
+	-> :wq!
+cd ..
+cd bin
+./catalina.sh stop
+./catalina.sh start

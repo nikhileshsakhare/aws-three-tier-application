@@ -1,0 +1,17 @@
+import boto3
+import datetime
+
+rds = boto3.client('rds')
+
+def lambda_handler(event, context):
+    # Replace with your DB Instance Identifier
+    db_instance = "database" 
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M")
+    snapshot_id = f"manual-snap-{timestamp}"
+    
+    print(f"Creating snapshot: {snapshot_id}")
+    rds.create_db_snapshot(
+        DBSnapshotIdentifier=snapshot_id,
+        DBInstanceIdentifier=db_instance
+    )
+    return {"snapshot_id": snapshot_id}

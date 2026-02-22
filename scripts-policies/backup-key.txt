@@ -1,0 +1,53 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "AllowAccountAdmins",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "arn:aws:iam::673586849368:root"
+			},
+			"Action": "kms:*",
+			"Resource": "*"
+		},
+		{
+			"Sid": "Allow RDS Export Service to use the key",
+			"Effect": "Allow",
+			"Principal": {
+				"Service": "export.rds.amazonaws.com"
+			},
+			"Action": [
+				"kms:Encrypt",
+				"kms:Decrypt",
+				"kms:ReEncrypt*",
+				"kms:GenerateDataKey*",
+				"kms:DescribeKey",
+				"kms:CreateGrant"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "Allow Access Through RDS ViaService",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "*"
+			},
+			"Action": [
+				"kms:Encrypt",
+				"kms:Decrypt",
+				"kms:ReEncrypt*",
+				"kms:GenerateDataKey*",
+				"kms:CreateGrant",
+				"kms:ListGrants",
+				"kms:DescribeKey"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"kms:CallerAccount": "673586849368",
+					"kms:ViaService": "rds.ap-south-1.amazonaws.com"
+				}
+			}
+		}
+	]
+}

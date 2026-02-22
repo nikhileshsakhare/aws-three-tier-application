@@ -1,0 +1,46 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "RDSSnapshotAndExportActions",
+            "Effect": "Allow",
+            "Action": [
+                "rds:CreateDBSnapshot",
+                "rds:StartExportTask",
+                "rds:DescribeExportTasks",
+                "rds:DescribeDBSnapshots"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "PassRoleToRDS",
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": "arn:aws:iam::673586849368:role/export-role",
+            "Condition": {
+                "StringLike": {
+                    "iam:PassedToService": "rds.amazonaws.com"
+                }
+            }
+        },
+        {
+            "Sid": "ForKMSAccess",
+            "Effect": "Allow",
+            "Action": [
+                "kms:DescribeKey",
+                "kms:CreateGrant"
+            ],
+            "Resource": "arn:aws:kms:ap-south-1:673586849368:key/fe232e1d-6d8f-4e9d-890a-bdd57aea7f44"
+        },
+        {
+            "Sid": "LoggingPermissions",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ],
+            "Resource": "arn:aws:logs:*:*:*"
+        }
+    ]
+}

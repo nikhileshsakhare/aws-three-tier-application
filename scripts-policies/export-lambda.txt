@@ -1,0 +1,33 @@
+import boto3
+import datetime
+
+rds = boto3.client('rds')
+
+def lambda_handler(event, context):
+    # 1. Extract the Snapshot ARN
+    snapshot_arn = event['detail']['SourceArn']
+    
+    # 2. Create a safe, unique Export ID (Max 60 chars)
+    # Using 'exp-' + timestamp is safer than long snapshot names
+    timestamp = datetime.datetime.now().strftime("%y%m%d-%H%M%S")
+    export_id = f"export-{timestamp}"
+
+    print(f"Triggering export for: {snapshot_arn} with ID: {export_id}")
+    
+    try:
+        response = rds.start_export_task(
+            ExportTaskIdentifier=export_id,
+            SourceArn=snapshot_arn,
+            S3BucketName='nik-rds-backup',
+            IamRoleArn='arn:aws:iam::673586849368:role/export-role',
+            KmsKeyId='arn:aws:kms:ap-south-1:673586849368:key/fe232e1d-6d8f-4e9d-890a-bdd57aea7f44'
+        )
+        return {
+            "status": "Success",
+            "exportId": export_id,
+            "taskArn": response.get('SourceArn')
+        }
+    except Exception as e:
+        print(f"Error starting export: {str(e)}")
+        raise e
+

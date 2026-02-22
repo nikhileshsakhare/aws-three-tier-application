@@ -1,0 +1,18 @@
+chomd 400 "3tier-mumbai-key.pem"
+ssh -i "3tier-mumbai-key.pem" ec2-user@3.110.30.249
+sudo -i
+hostnamectl set-hostname proxy
+bash
+yum install nginx -y
+systemctl start nginx.service
+systemctl enable nginx.service
+systemctl status nginx.service
+vim /etc/nginx/nginx.conf
+	-> [i]
+	-> location / {
+	   proxy_pass http://10.0.0.85:8080/student/;
+	   }
+	-> [esc]
+	-> :wq!
+systemctl restart nginx.service
+systemctl status nginx.service

@@ -1,0 +1,19 @@
+for snapshot-scheduler: 0 2 1 * ? *
+
+for export-rule:
+{
+  "source": ["aws.rds"],
+  "detail-type": ["RDS DB Snapshot Event"],
+  "detail": {
+    "EventID": ["RDS-EVENT-0042"]
+  }
+}
+
+for completed-rule:
+{
+  "source": ["aws.rds"],
+  "detail-type": ["RDS DB Snapshot Export Task Event"],
+  "detail": {
+    "EventID": ["RDS-EVENT-0161"]
+  }
+}
